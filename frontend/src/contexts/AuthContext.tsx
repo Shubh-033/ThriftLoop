@@ -2,6 +2,9 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 
+// Set axios base URL
+axios.defaults.baseURL = 'http://localhost:5000';
+
 interface AuthContextType {
   user: any;
   loading: boolean;
@@ -25,7 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const token = localStorage.getItem('token');
       if (token) {
-        const response = await axios.get('/api/users/profile', {
+        const response = await axios.get('/api/auth/me', {
           headers: { Authorization: `Bearer ${token}` }
         });
         setUser(response.data);
@@ -39,7 +42,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, password: string) => {
     try {
-      const response = await axios.post('/api/users/login', { email, password });
+      const response = await axios.post('/api/auth/login', { email, password });
       localStorage.setItem('token', response.data.token);
       setUser(response.data.user);
       toast.success('Login successful!');
@@ -51,7 +54,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = async (userData: any) => {
     try {
-      const response = await axios.post('/api/users/register', userData);
+      const response = await axios.post('/api/auth/register', userData);
       localStorage.setItem('token', response.data.token);
       setUser(response.data.user);
       toast.success('Registration successful!');

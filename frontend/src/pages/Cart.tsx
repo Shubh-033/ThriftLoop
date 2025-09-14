@@ -70,18 +70,19 @@ export default function Cart() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center">
+          <div className="text-gray-400 text-6xl mb-4">🛒</div>
           <h2 className="text-3xl font-extrabold text-gray-900">
-            Your cart is empty
+            Your saved items
           </h2>
           <p className="mt-4 text-gray-500">
-            Start shopping to add items to your cart
+            Items you're interested in will appear here. Contact sellers directly to purchase.
           </p>
           <div className="mt-6">
             <Link
               to="/shop"
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700"
+              className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700"
             >
-              Continue Shopping
+              Browse Items
             </Link>
           </div>
         </div>
@@ -92,8 +93,9 @@ export default function Cart() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
-        Shopping Cart
+        Saved Items
       </h1>
+      <p className="mt-2 text-gray-600">Items you're interested in purchasing</p>
 
       <div className="mt-8">
         <div className="flow-root">

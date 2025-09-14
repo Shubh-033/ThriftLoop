@@ -6,22 +6,28 @@ import {
   XMarkIcon,
   ArrowLeftIcon,
 } from '@heroicons/react/24/outline';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
+import axios from 'axios';
+import { useAuth } from '../contexts/AuthContext';
 
 const categories = [
-  'Ethnic Wear',
-  'Western Wear',
-  'Streetwear',
-  'Formal Wear',
-  'Casual Wear',
+  'Tops',
+  'Bottoms', 
+  'Dresses',
+  'Outerwear',
   'Accessories',
-  'Footwear',
+  'Shoes',
+  'Other'
 ];
 
 const conditions = ['New', 'Like New', 'Good', 'Fair'];
-const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'];
+const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'One Size'];
 
 const AddProductPage = () => {
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+  
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -29,12 +35,18 @@ const AddProductPage = () => {
     category: '',
     size: '',
     condition: '',
-    brand: '',
-    color: '',
   });
   const [images, setImages] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+
+  // Redirect if not authenticated
+  React.useEffect(() => {
+    if (!isAuthenticated) {
+      toast.error('Please login to add products');
+      navigate('/login');
+    }
+  }, [isAuthenticated, navigate]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     // Limit to 5 images
@@ -79,12 +91,44 @@ const AddProductPage = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (images.length === 0) {
+      toast.error('Please add at least one image');
+      return;
+    }
+
     setLoading(true);
-    // TODO: Implement product creation logic
-    // 1. Upload images to Cloudinary
-    // 2. Create product in database
-    // 3. Redirect to product page
-    setLoading(false);
+    
+    try {
+      const token = localStorage.getItem('token');
+      
+      // For now, we'll use placeholder image URLs since we don't have Cloudinary setup
+      // In production, you would upload to Cloudinary first
+      const imageUrls = images.map((_, index) => 
+        `https://via.placeholder.com/400x400?text=Product+Image+${index + 1}`
+      );
+
+      const productData = {
+        title: formData.title,
+        description: formData.description,
+        price: parseFloat(formData.price),
+        category: formData.category,
+        size: formData.size,
+        condition: formData.condition,
+        images: imageUrls,
+      };
+
+      const response = await axios.post('/api/products', productData, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+
+      toast.success('Product listed successfully!');
+      navigate(`/product/${response.data._id}`);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Failed to create listing');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -139,8 +183,8 @@ const AddProductPage = () => {
                   {...getRootProps()}
                   className={`cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
                     isDragActive
-                      ? 'border-primary-500 bg-primary-50'
-                      : 'border-gray-300 hover:border-primary-400'
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-300 hover:border-blue-400'
                   }`}
                 >
                   <input {...getInputProps()} />
@@ -173,11 +217,11 @@ const AddProductPage = () => {
 
             <div>
               <label htmlFor="price" className="block text-sm font-medium text-gray-700">
-                Price (₹)
+                Price ($)
               </label>
               <div className="relative mt-1 rounded-lg shadow-sm">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                  <span className="text-gray-500">₹</span>
+                  <span className="text-gray-500">$</span>
                 </div>
                 <input
                   type="text"
@@ -186,7 +230,7 @@ const AddProductPage = () => {
                   required
                   value={formData.price}
                   onChange={handlePriceChange}
-                  className="block w-full rounded-lg border-gray-300 pl-7 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                  className="block w-full rounded-lg border-gray-300 pl-7 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   placeholder="0"
                 />
               </div>
@@ -203,7 +247,7 @@ const AddProductPage = () => {
                   required
                   value={formData.category}
                   onChange={handleChange}
-                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                 >
                   <option value="">Select category</option>
                   {categories.map(category => (
@@ -224,7 +268,7 @@ const AddProductPage = () => {
                   required
                   value={formData.condition}
                   onChange={handleChange}
-                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                 >
                   <option value="">Select condition</option>
                   {conditions.map(condition => (
@@ -247,7 +291,7 @@ const AddProductPage = () => {
                   required
                   value={formData.size}
                   onChange={handleChange}
-                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                 >
                   <option value="">Select size</option>
                   {sizes.map(size => (
@@ -268,7 +312,7 @@ const AddProductPage = () => {
                   name="brand"
                   value={formData.brand}
                   onChange={handleChange}
-                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500"
+                  className="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   placeholder="e.g., Zara"
                 />
               </div>
@@ -303,7 +347,7 @@ const AddProductPage = () => {
               whileTap={{ scale: 0.95 }}
               type="submit"
               disabled={loading || images.length === 0}
-              className="rounded-lg bg-primary-600 px-8 py-3 text-sm font-medium text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:bg-gray-400"
+              className="rounded-lg bg-blue-600 px-8 py-3 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
             >
               {loading ? 'Creating listing...' : 'Create listing'}
             </motion.button>

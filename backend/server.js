@@ -22,9 +22,8 @@ mongoose.connect(process.env.MONGODB_URI)
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/products', require('./routes/products'));
-// Other routes will be added later
-// app.use('/api/users', require('./routes/users'));
-// app.use('/api/chat', require('./routes/chat'));
+app.use('/api/reviews', require('./routes/reviews'));
+app.use('/api/wishlist', require('./routes/wishlist'));
 
 // Error handling middleware
 app.use((err, req, res, next) => {
