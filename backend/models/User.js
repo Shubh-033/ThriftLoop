@@ -34,6 +34,16 @@ const userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Product'
   }],
+  ratings: {
+    buyer: {
+      rating: { type: Number, default: 0 },
+      count: { type: Number, default: 0 }
+    },
+    seller: {
+      rating: { type: Number, default: 0 },
+      count: { type: Number, default: 0 }
+    }
+  },
   createdAt: {
     type: Date,
     default: Date.now

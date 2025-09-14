@@ -49,7 +49,7 @@ reviewSchema.index(
 reviewSchema.statics.calculateAverageRating = async function(userId) {
   const result = await this.aggregate([
     {
-      $match: { reviewed: mongoose.Types.ObjectId(userId) }
+      $match: { reviewed: new mongoose.Types.ObjectId(userId) }
     },
     {
       $group: {
